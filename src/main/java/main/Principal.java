@@ -3,6 +3,9 @@ package main;
 import java.util.ArrayList;
 import java.util.Scanner;
 import model.*;
+import repository.VendaDAO;
+import repository.ProdutoDAO;
+import repository.ClienteDAO;
 import java.time.format.DateTimeFormatter;
 
 public class Principal {
@@ -12,9 +15,12 @@ public class Principal {
         Scanner sc = new Scanner(System.in);
         int opcao;
 
-        ArrayList<Cliente> listaDeClientes  = new ArrayList<>();
-        ArrayList<Produto> estoqueDeProdutos = new ArrayList<>();
-        ArrayList<Venda> historicoDeVendas = new ArrayList<>();
+        ClienteDAO.criarTabela();
+        ProdutoDAO.criarTabela();
+        VendaDAO.criarTabelas();
+        ArrayList<Cliente> listaDeClientes  = ClienteDAO.carregarDoBanco();
+        ArrayList<Produto> estoqueDeProdutos = ProdutoDAO.carregarDoBanco();
+        ArrayList<Venda> historicoDeVendas = VendaDAO.carregarDoBanco(listaDeClientes, estoqueDeProdutos);
 
         Cliente clienteCadastrado = null;
 
@@ -29,6 +35,7 @@ public class Principal {
                     "4 - Listar Clientes\n" +
                     "5 - Cadastrar Produto no estoque\n" +
                     "6 - Buscar Venda por ID\n" +
+                    "7 - Pagar Parcela\n" +
                     "0 - Sair do Sistema\n" +
                     "Escolha a opção de funcionalidade que deseja\n");
 
@@ -43,9 +50,12 @@ public class Principal {
                     String nomeCliente = sc.nextLine();
                     System.out.println("Digite o CPF do cliente: ");
                     String cpf = sc.nextLine();
+                    System.out.println("Digite o nome de sua cidade: ");
+                    String cidade = sc.nextLine();
 
-                    Cliente novoCliente = new Cliente(nomeCliente, cpf);
+                    Cliente novoCliente = new Cliente(nomeCliente, cpf, cidade);
                     listaDeClientes.add(novoCliente);
+                    ClienteDAO.salvarNoBanco(novoCliente); // Gravação imediata!
                     System.out.println("  " + nomeCliente + " adicionado com sucesso!");
                     break;
                 }
@@ -70,6 +80,7 @@ public class Principal {
                     }
                     if (clienteEncontrado != null) {
                         listaDeClientes.remove(clienteEncontrado);
+                        ClienteDAO.excluirDoBanco(clienteEncontrado.getCpf());
                         System.out.println("    Cliente " + clienteEncontrado.getNomeCliente() + "  removido(a) com sucesso!");
 
                     } else {
@@ -139,17 +150,19 @@ public class Principal {
 
                     //Chama o mét0do de gerar parcelas
                     novaVenda.gerarCrediario(qtdParcelas);
+                    VendaDAO.salvarNoBanco(novaVenda);
 
                     System.out.println("===================================================");
                     System.out.println(" VENDA E CREDIÁRIO GERADOS COM SUCESSO!");
                     System.out.println("ID da Venda: " + novaVenda.getIdVenda());
                     System.out.println("Cliente: " + novaVenda.getCliente().getNomeCliente());
+                    System.out.println("Cidade: " + novaVenda.getCliente().getCidade());
                     System.out.println("Total de Parcelas: " + qtdParcelas);
 
                     System.out.println("\n--- EXTRATO DAS PARCELAS ---");
                     DateTimeFormatter formatador = DateTimeFormatter.ofPattern("dd/MM/yyyy");
                     for (Parcela p : novaVenda.getListaDeParcelas()) {
-                        System.out.println("Parcela nº " + p.getNUmeroDeParcelas() +
+                        System.out.println("Parcela nº " + p.getNumeroDeParcela() +
                                 " | Vencimento: " + p.getDataDeVencimento().format(formatador) +
                                 " | Valor: R$ " + String.format("%.2f", p.getValor()));
                     }
@@ -163,7 +176,7 @@ public class Principal {
                         System.out.println("Nenhum cliente foi encontrado");
                     } else {
                         for (Cliente c : listaDeClientes) {
-                            System.out.println("Nome: " + c.getNomeCliente() + " | CPF: " + c.getCpf());
+                            System.out.println("Nome: " + c.getNomeCliente() + " | CPF: " + c.getCpf() + " | Cidade: " + c.getCidade());
                         }
                     }
                     break;
@@ -182,6 +195,7 @@ public class Principal {
 
                     Produto novoProd = new Produto(idProd, nomeProd, precoProd);
                     estoqueDeProdutos.add(novoProd);
+                    ProdutoDAO.salvarNoBanco(novoProd);
 
                     System.out.println(" Produto " + nomeProd + " adicionado(a) ao estoque geral");
                     break;
@@ -208,7 +222,7 @@ public class Principal {
                     if (vendaAchada != null) {
                         System.out.println("\n============================================================");
                         System.out.println("DETALHES DA VENDA: " + vendaAchada.getIdVenda());
-                        System.out.println("Cliente: " + vendaAchada.getCliente().getNomeCliente() + " (CPF: " + vendaAchada.getCliente().getCpf() + ")");
+                        System.out.println("Cliente: " + vendaAchada.getCliente().getNomeCliente() + " (CPF: " + vendaAchada.getCliente().getCpf() + ")" + " Cidade: " + vendaAchada.getCliente().getCidade());
                         System.out.println("Data: " + vendaAchada.getDataDeVenda());
                         System.out.println("------------------------------------------------------------");
                         System.out.println("PRODUTOS COMPRADOS:");
@@ -219,7 +233,7 @@ public class Principal {
                         System.out.println("EXTRATO DAS PARCELAS:");
                         DateTimeFormatter formatador = DateTimeFormatter.ofPattern("dd/MM/yyyy");
                         for (Parcela p : vendaAchada.getListaDeParcelas()) {
-                            System.out.println("Parcela Nº: " + p.getNUmeroDeParcelas() +
+                            System.out.println("Parcela Nº: " + p.getNumeroDeParcela() +
                                     " | Vencimento: " + p.getDataDeVencimento().format(formatador) +
                                     " | Valor: R$ " + String.format("%.2f", p.getValor()));
                         }
@@ -230,6 +244,62 @@ public class Principal {
                     break;
                 }
 
+                case 7: {
+                    System.out.println("\n[PAGAMENTO DE PARCELA]");
+                    if (historicoDeVendas.isEmpty()) {
+                        System.out.println("Nenhuma venda foi realizada no sistema até agora!");
+                        break;
+                    }
+
+                    System.out.println("Digite o ID da Venda (ex: V-123)");
+                    String idVendaBuscada = sc.nextLine();
+                    Venda vendaSelecionada = null;
+
+                    for (Venda v : historicoDeVendas) {
+                        if (v.getIdVenda().equals(idVendaBuscada)) {
+                            vendaSelecionada = v;
+                            break;
+                        }
+                    }
+                    if (vendaSelecionada == null) {
+                        System.out.println("ERRO: Venda não encontrada.");
+                        break;
+                    }
+                    System.out.println("\n---  SITUAÇÃO DAS PARCELAS DA VENDA: " + vendaSelecionada.getIdVenda() + " ---");
+                    DateTimeFormatter formatador = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+                    for (Parcela p : vendaSelecionada.getListaDeParcelas()) {
+                        //operador condicional simples para mostrar "PAGO" ou "EM ABERTO"
+                        String status = p.isPaga() ? " PAGO" : " EM ABERTO";
+                        System.out.println("Parcela Nº: " + p.getNumeroDeParcela() +
+                                " | Vencimento: " + p.getDataDeVencimento().format(formatador) +
+                                " | Valor: R$ " + String.format("%.2f", p.getValor()) +
+                                " | Estado: " + status);
+                    }
+                    System.out.println("\nDigite o número da parcela que deseja dar baixa?");
+                    int numParcelaDesejada = sc.nextInt();
+                    sc.nextLine();
+
+                    Parcela parcelaEncontrada = null;
+                    for (Parcela p : vendaSelecionada.getListaDeParcelas()) {
+                        if (p.getNumeroDeParcela() == numParcelaDesejada) {
+                            parcelaEncontrada = p;
+                            break;
+                        }
+                    }
+                    if (parcelaEncontrada != null) {
+                        if (parcelaEncontrada.isPaga()) {
+                            System.out.println("Está Parcela já foi paga anteriormente");
+                        } else {
+                            parcelaEncontrada.setPaga(true);
+                            VendaDAO.atualizarParcela(vendaSelecionada.getIdVenda(), numParcelaDesejada, true);
+                            System.out.println(" Sucesso! Parcela Nº " + numParcelaDesejada + " foi paga");
+                        }
+                    } else {
+                        System.out.println("Número de parcela inválido para esta venda");
+                    }
+                    break;
+                }
                 case 0: {
                     System.out.println("SAINDO DO SISTEMA DO CREDIÁRIO COMPRE-BEM. Obrigado!");
                     break;
@@ -239,7 +309,6 @@ public class Principal {
                     break;
                 }
             }
-
         } while (opcao != 0);
         sc.close();
     }

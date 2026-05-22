@@ -4,10 +4,12 @@ public class Cliente {
 
     private String nomeCliente;
     private String cpf;
+    private String cidade;
 
-    public Cliente(String nomeCliente, String cpf) {
+    public Cliente(String nomeCliente, String cpf, String cidade) {
         this.nomeCliente = nomeCliente;
         this.cpf = cpf;
+        this.cidade = cidade;
     }
     public String getNomeCliente() {
         return nomeCliente;
@@ -21,4 +23,12 @@ public class Cliente {
     public void setCpf(String cpf) {
         this.cpf = cpf;
     }
+    public String getCidade() {
+        return cidade;
+    }
+    public void setCidade(String cidade) {
+        this.cidade = cidade;
+    }
+
+
 }

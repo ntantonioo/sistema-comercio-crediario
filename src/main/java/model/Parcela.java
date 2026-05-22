@@ -4,23 +4,23 @@ import java.time.LocalDate;
 
 public class Parcela {
 
-    private int numeroDaParcela;
+    private int numeroDeParcela;
     private double valor;
     private LocalDate dataDeVencimento;
     private boolean paga;
 
     public Parcela(int numero, double valor, LocalDate dataDeVencimento, boolean paga) {
-        this.numeroDaParcela = numero;
+        this.numeroDeParcela = numero;
         this.valor = valor;
         this.dataDeVencimento = dataDeVencimento;
         this.paga = paga;
     }
 
-    public int getNUmeroDeParcelas() {
-        return numeroDaParcela;
+    public int getNumeroDeParcela() {
+        return numeroDeParcela;
     }
-    public void setNumeroDeParcelas(int numeroDeParcelas) {
-        this.numeroDaParcela = numeroDeParcelas;
+    public void setNumeroDeParcelas(int numeroDeParcela) {
+        this.numeroDeParcela = numeroDeParcela;
     }
     public double getValor() {
         return valor;
@@ -33,6 +33,12 @@ public class Parcela {
     }
     public void setDataDeVencimento(LocalDate dataDeVencimento) {
         this.dataDeVencimento = dataDeVencimento;
+    }
+    public boolean isPaga() {
+        return paga;
+    }
+    public void setPaga(boolean paga) {
+        this.paga = paga;
     }
 }
 
