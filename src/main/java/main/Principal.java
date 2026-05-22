@@ -14,6 +14,7 @@ public class Principal {
 
         ArrayList<Cliente> listaDeClientes  = new ArrayList<>();
         ArrayList<Produto> estoqueDeProdutos = new ArrayList<>();
+        ArrayList<Venda> historicoDeVendas = new ArrayList<>();
 
         Cliente clienteCadastrado = null;
 
@@ -27,6 +28,7 @@ public class Principal {
                     "3 - Cadastrar Venda\n" +
                     "4 - Listar Clientes\n" +
                     "5 - Cadastrar Produto no estoque\n" +
+                    "6 - Buscar Venda por ID\n" +
                     "0 - Sair do Sistema\n" +
                     "Escolha a opção de funcionalidade que deseja\n");
 
@@ -121,9 +123,9 @@ public class Principal {
                             novaVenda.adicionarProduto(produtoEncontrado);
                             System.out.println( produtoEncontrado.getNomeProduto() + " adicionado(a) ao carrinho");
                         } else {
-                            System.out.println(" ERRO: Produto com o ID: " + idBuscado + "não foi encontrado no estoque");
+                            System.out.println(" ERRO: Produto com o ID: " + idBuscado + " não foi encontrado no estoque");
                         }
-                        System.out.println("Deseja adicionar mais algum produto? (Sim/Não");
+                        System.out.println("Deseja adicionar mais algum produto? (S/N)");
                         continuarProdutos = sc.nextLine().toUpperCase();
 
                     } while (continuarProdutos.equals("S"));
@@ -133,7 +135,9 @@ public class Principal {
                     int qtdParcelas = sc.nextInt();
                     sc.nextLine();
 
-                    //Chama o métudo de gerar parcelas
+                    historicoDeVendas.add(novaVenda);
+
+                    //Chama o mét0do de gerar parcelas
                     novaVenda.gerarCrediario(qtdParcelas);
 
                     System.out.println("===================================================");
@@ -180,6 +184,49 @@ public class Principal {
                     estoqueDeProdutos.add(novoProd);
 
                     System.out.println(" Produto " + nomeProd + " adicionado(a) ao estoque geral");
+                    break;
+                }
+
+                case 6: {
+                    System.out.println("[CONSULTAR HISTORICO DE VENDAS]");
+                    if (historicoDeVendas.isEmpty()) {
+                        System.out.println("Nenhuma venda foi realizada no sistema atualmente. Tente realizar uma venda para depois conferir o historico");
+                        break;
+                    }
+
+                    System.out.println("Digite o ID de Venda (ex: V-123");
+                    String idBuscado = sc.nextLine();
+                    Venda vendaAchada = null;
+
+                    for (Venda v : historicoDeVendas) {
+                        if (v.getIdVenda().equals(idBuscado)) {
+                            vendaAchada = v;
+                            break;
+                        }
+                    }
+
+                    if (vendaAchada != null) {
+                        System.out.println("\n============================================================");
+                        System.out.println("DETALHES DA VENDA: " + vendaAchada.getIdVenda());
+                        System.out.println("Cliente: " + vendaAchada.getCliente().getNomeCliente() + " (CPF: " + vendaAchada.getCliente().getCpf() + ")");
+                        System.out.println("Data: " + vendaAchada.getDataDeVenda());
+                        System.out.println("------------------------------------------------------------");
+                        System.out.println("PRODUTOS COMPRADOS:");
+                        for (Produto prod : vendaAchada.getListaDeProdutos()) {
+                            System.out.println("- " + prod.getNomeProduto() + " | R$ " + String.format("%.2f", prod.getPrecoProduto()));
+                        }
+                        System.out.println("------------------------------------------------------------");
+                        System.out.println("EXTRATO DAS PARCELAS:");
+                        DateTimeFormatter formatador = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+                        for (Parcela p : vendaAchada.getListaDeParcelas()) {
+                            System.out.println("Parcela Nº: " + p.getNUmeroDeParcelas() +
+                                    " | Vencimento: " + p.getDataDeVencimento().format(formatador) +
+                                    " | Valor: R$ " + String.format("%.2f", p.getValor()));
+                        }
+                        System.out.println("============================================================");
+                    } else {
+                        System.out.println("Venda com o ID '" + idBuscado + "' não foi encontrada.");
+                    }
                     break;
                 }
 
