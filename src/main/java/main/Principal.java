@@ -6,6 +6,7 @@ import model.*;
 import repository.VendaDAO;
 import repository.ProdutoDAO;
 import repository.ClienteDAO;
+import repository.VendedorDAO;
 import java.time.format.DateTimeFormatter;
 
 public class Principal {
@@ -18,9 +19,11 @@ public class Principal {
         ClienteDAO.criarTabela();
         ProdutoDAO.criarTabela();
         VendaDAO.criarTabelas();
+        VendedorDAO.criarTabela();
         ArrayList<Cliente> listaDeClientes  = ClienteDAO.carregarDoBanco();
         ArrayList<Produto> estoqueDeProdutos = ProdutoDAO.carregarDoBanco();
-        ArrayList<Venda> historicoDeVendas = VendaDAO.carregarDoBanco(listaDeClientes, estoqueDeProdutos);
+        ArrayList<Vendedor> listaDeVendedores = VendedorDAO.carregarDoBanco();
+        ArrayList<Venda> historicoDeVendas = VendaDAO.carregarDoBanco(listaDeClientes, estoqueDeProdutos, listaDeVendedores);
 
         Cliente clienteCadastrado = null;
 
@@ -36,6 +39,8 @@ public class Principal {
                     "5 - Cadastrar Produto no estoque\n" +
                     "6 - Buscar Venda por ID\n" +
                     "7 - Pagar Parcela\n" +
+                    "8 - Cadastrar Vendedor\n" +
+                    "9 - Atualizar Cliente\n" +
                     "0 - Sair do Sistema\n" +
                     "Escolha a opção de funcionalidade que deseja\n");
 
@@ -50,6 +55,11 @@ public class Principal {
                     String nomeCliente = sc.nextLine();
                     System.out.println("Digite o CPF do cliente: ");
                     String cpf = sc.nextLine();
+                    // Confere se o cpf possui a quantidade certas de digitos
+                    if (!cpfValido(cpf)) {
+                        System.out.println("ERRO: CPF inválido. Digite apenas 11 números");
+                        break;
+                    }
                     System.out.println("Digite o nome de sua cidade: ");
                     String cidade = sc.nextLine();
 
@@ -69,6 +79,11 @@ public class Principal {
 
                     System.out.println("Digite o CPF do cliente que deseja excluir: ");
                     String cpfParaExcluir = sc.nextLine();
+                    // Confere se o cpf possui a quantidade certas de digitos
+                    if (!cpfValido(cpfParaExcluir)) {
+                        System.out.println("ERRO: CPF inválido. Digite apenas 11 números");
+                        break;
+                    }
 
                     Cliente clienteEncontrado = null;
 
@@ -112,7 +127,23 @@ public class Principal {
                     }
 
                     String idVenda = "V-" + (int)(Math.random() * 10000);
-                    Venda novaVenda = new Venda(idVenda, clienteEncontrado);
+                    System.out.println("Digite o ID do vendedor responsável pela venda");
+                    String idVendedorVenda = sc.nextLine();
+                    Vendedor vendedorEncontrado = null;
+
+                    for (Vendedor v : listaDeVendedores) {
+                        if (v.getIdVendedor().equals(idVendedorVenda)) {
+                            vendedorEncontrado = v;
+                            break;
+                        }
+                    }
+                    if (vendedorEncontrado == null) {
+                        System.out.println("ERRO: Vendedor não encontrado");
+                        break;
+                    }
+                    //Inicialização da Venda
+                    Venda novaVenda = new Venda(idVenda, clienteEncontrado, vendedorEncontrado);
+
                     System.out.println(" Venda iniciada para " + clienteEncontrado.getNomeCliente());
 
                     String continuarProdutos;
@@ -155,6 +186,7 @@ public class Principal {
                     System.out.println("===================================================");
                     System.out.println(" VENDA E CREDIÁRIO GERADOS COM SUCESSO!");
                     System.out.println("ID da Venda: " + novaVenda.getIdVenda());
+                    System.out.println("Vendedor: " + novaVenda.getVendedor().getNomeVendedor());
                     System.out.println("Cliente: " + novaVenda.getCliente().getNomeCliente());
                     System.out.println("Cidade: " + novaVenda.getCliente().getCidade());
                     System.out.println("Total de Parcelas: " + qtdParcelas);
@@ -300,6 +332,67 @@ public class Principal {
                     }
                     break;
                 }
+
+                case 8: {
+                     System.out.println("\n[CADASTRANDO VENDEDOR]");
+                     System.out.println("Digite o ID do vendedor (Ex: VD-01):");
+                     String idVend = sc.nextLine();
+                     System.out.println("Digite o nome do vendedor:");
+                     String nomeVend = sc.nextLine();
+
+                     Vendedor novoVendedor = new Vendedor(idVend, nomeVend);
+                     listaDeVendedores.add(novoVendedor);
+                     VendedorDAO.salvarNoBanco(novoVendedor);
+                     System.out.println("Vendedor " + nomeVend + " cadastrado com sucesso.");
+                     break;
+                }
+
+                case 9: {
+                    System.out.println("\n[ATUALIZAR CLIENTE]");
+                    if (listaDeClientes.isEmpty()) {
+                        System.out.println("Nenhum cliente cadastrado.");
+                        break;
+                    }
+
+                    System.out.println("Digite o CPF do cliente que deseja atualizar: ");
+                    String cpfAtualizar = sc.nextLine();
+                    // Confere se o cpf possui a quantidade certas de digitos
+                    if (!cpfValido(cpfAtualizar)) {
+                        System.out.println("ERRO: CPF inválido. Digite apenas 11 números.");
+                        break;
+                    }
+                    Cliente clienteAtualizar = null;
+
+                    for (Cliente c : listaDeClientes) {
+                        if (c.getCpf().equals(cpfAtualizar)) {
+                            clienteAtualizar = c;
+                            break;
+                        }
+                    }
+
+                    if (clienteAtualizar == null) {
+                        System.out.println("ERRO: Cliente com CPF " + cpfAtualizar + "Não encontrado.");
+                        break;
+                    }
+
+                    System.out.println("Cliente encontrado: " + clienteAtualizar.getNomeCliente());
+                    System.out.println("Digite o novo nome (ou pressione Enter para manter o atual)");
+                    String novoNome = sc.nextLine();
+                    if (!novoNome.isEmpty()) {
+                        clienteAtualizar.setNomeCliente(novoNome);
+                    }
+
+                    System.out.println("Digite a nova cidade (ou pressione Enter para manter a atual)");
+                    String novaCidade = sc.nextLine();
+                    if (!novaCidade.isEmpty()) {
+                        clienteAtualizar.setCidade(novaCidade);
+                    }
+
+                    ClienteDAO.atualizarNoBanco(clienteAtualizar);
+                    System.out.println("Cliente " + clienteAtualizar.getNomeCliente() + " atualizado com sucesso!");
+                    break;
+                }
+
                 case 0: {
                     System.out.println("SAINDO DO SISTEMA DO CREDIÁRIO COMPRE-BEM. Obrigado!");
                     break;
@@ -312,4 +405,12 @@ public class Principal {
         } while (opcao != 0);
         sc.close();
     }
+
+    public static boolean cpfValido(String cpf) {
+        //Remoção de pontos e traços
+        cpf = cpf.replaceAll("[.\\-]", "");
+        //Confirmação dos 11 caracteres e só numeros
+        return cpf.length() == 11 && cpf.matches("\\d+");
+    }
+
 }

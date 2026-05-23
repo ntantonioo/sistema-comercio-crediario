@@ -1,9 +1,7 @@
 package repository;
 
-import model.Cliente;
-import model.Parcela;
-import model.Produto;
-import model.Venda;
+import model.*;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -23,6 +21,7 @@ public class VendaDAO {
                 "CREATE TABLE IF NOT EXISTS vendas (" +
                         "id_venda TEXT PRIMARY KEY, " +
                         "cpf_cliente TEXT NOT NULL, " +
+                        "id_vendedor TEXT NOT NULL, " +
                         "data_venda TEXT NOT NULL" +
                         ");";
 
@@ -62,6 +61,7 @@ public class VendaDAO {
 
             pstmt.setString(1, venda.getIdVenda());
             pstmt.setString(2, venda.getCliente().getCpf());
+            pstmt.setString(3, venda.getVendedor().getIdVendedor());
             pstmt.setString(3, venda.getDataDeVenda().toString());
             pstmt.executeUpdate();
 
@@ -109,7 +109,7 @@ public class VendaDAO {
     }
 
     // Carrega todas as vendas do banco reconstruindo os objetos completos
-    public static ArrayList<Venda> carregarDoBanco(ArrayList<Cliente> clientes, ArrayList<Produto> produtos) {
+    public static ArrayList<Venda> carregarDoBanco(ArrayList<Cliente> clientes, ArrayList<Produto> produtos, ArrayList<Vendedor> vendedores) {
         ArrayList<Venda> lista = new ArrayList<>();
         String sql = "SELECT * FROM vendas";
 
@@ -119,6 +119,7 @@ public class VendaDAO {
 
             while (rs.next()) {
                 String idVenda = rs.getString("id_venda");
+                String idVendedor = rs.getString("id_vendedor");
                 String cpfCliente = rs.getString("cpf_cliente");
                 String dataStr = rs.getString("data_venda");
 
@@ -131,10 +132,19 @@ public class VendaDAO {
                     }
                 }
 
-                if (clienteDaVenda == null) continue; // Pula se cliente não encontrado
+                if (clienteDaVenda == null) continue;// Pula se cliente não encontrado
+
+                // Encontra o vendedor
+                Vendedor vendedorDaVenda = null;
+                for (Vendedor v : vendedores) {
+                    if (v.getIdVendedor().equals(idVendedor)) {
+                        vendedorDaVenda = v;
+                        break;
+                    }
+                }
 
                 // Reconstrói o objeto Venda
-                Venda venda = new Venda(idVenda, clienteDaVenda);
+                Venda venda = new Venda(idVenda, clienteDaVenda, vendedorDaVenda);
                 venda.setDataDeVenda(LocalDate.parse(dataStr));
 
                 // Carrega os produtos dessa venda

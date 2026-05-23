@@ -7,14 +7,16 @@ public class Venda {
 
     private Cliente cliente;
     private String idVenda;
+    private Vendedor vendedor;
     private ArrayList<Produto> listaDeProdutos;
     private ArrayList<Parcela> listaDeParcelas;
     private LocalDate dataDeVenda;
 
 
-    public Venda (String idVenda, Cliente cliente) {
+    public Venda (String idVenda, Cliente cliente, Vendedor vendedor) {
         this.idVenda = idVenda;
         this.cliente = cliente;
+        this.vendedor = vendedor;
         this.listaDeProdutos = new ArrayList<>();
         this.listaDeParcelas = new ArrayList<>();
         this.dataDeVenda = LocalDate.now();
@@ -61,6 +63,12 @@ public class Venda {
     }
     public void setCliente(Cliente cliente) {
         this.cliente = cliente;
+    }
+    public Vendedor getVendedor() {
+        return vendedor;
+    }
+    public void setVendedor(Vendedor vendedor) {
+        this.vendedor = vendedor;
     }
     public ArrayList<Produto> getListaDeProdutos() {
         return listaDeProdutos;
