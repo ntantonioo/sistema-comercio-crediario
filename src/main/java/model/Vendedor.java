@@ -5,9 +5,9 @@ public class Vendedor {
     private String nomeVendedor;
     private String idVendedor;
 
-    public Vendedor (String nomeVendedor, String idVendedor) {
-        this.nomeVendedor = nomeVendedor;
-        this.idVendedor = idVendedor;
+    public Vendedor (String idVendedor, String nomeVendedor) {
+       this.idVendedor = idVendedor;
+       this.nomeVendedor = nomeVendedor;
     }
 
     public String getNomeVendedor() {

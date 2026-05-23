@@ -25,8 +25,6 @@ public class Principal {
         ArrayList<Vendedor> listaDeVendedores = VendedorDAO.carregarDoBanco();
         ArrayList<Venda> historicoDeVendas = VendaDAO.carregarDoBanco(listaDeClientes, estoqueDeProdutos, listaDeVendedores);
 
-        Cliente clienteCadastrado = null;
-
         do {
 
             System.out.println("\n=================================================");
@@ -126,7 +124,7 @@ public class Principal {
                         break;
                     }
 
-                    String idVenda = "V-" + (int)(Math.random() * 10000);
+                    String idVenda = "V-" + System.currentTimeMillis();
                     System.out.println("Digite o ID do vendedor responsável pela venda");
                     String idVendedorVenda = sc.nextLine();
                     Vendedor vendedorEncontrado = null;
