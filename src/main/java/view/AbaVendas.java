@@ -14,6 +14,7 @@ public class AbaVendas extends JPanel {
     private ArrayList<Produto> estoqueDeProdutos;
     private ArrayList<Vendedor> listaDeVendedores;
     private ArrayList<Venda> historicoDeVendas;
+    private AbaParcelas abaParcelas;
 
     private DefaultTableModel modeloTabela;
     private DefaultTableModel modeloProdutosVenda;
@@ -26,11 +27,12 @@ public class AbaVendas extends JPanel {
     private ArrayList<Produto> produtosDaVenda = new ArrayList<>();
 
     public AbaVendas(ArrayList<Cliente> clientes, ArrayList<Produto> produtos,
-                     ArrayList<Vendedor> vendedores, ArrayList<Venda> vendas) {
+                     ArrayList<Vendedor> vendedores, ArrayList<Venda> vendas, AbaParcelas abaParcelas) {
         this.listaDeClientes   = clientes;
         this.estoqueDeProdutos = produtos;
         this.listaDeVendedores = vendedores;
         this.historicoDeVendas = vendas;
+        this.abaParcelas = abaParcelas;
 
         setLayout(new BorderLayout(10, 10));
 
@@ -89,6 +91,12 @@ public class AbaVendas extends JPanel {
     }
 
     private void adicionarProduto() {
+
+        if (estoqueDeProdutos.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Nenhum produto cadastrado no estoque ");
+            return;
+        }
+
         String idProduto = campoIdProduto.getText().trim();
         if (idProduto.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Digite o ID do produto.");
@@ -169,6 +177,7 @@ public class AbaVendas extends JPanel {
         novaVenda.gerarCrediario(qtdParcelas);
         historicoDeVendas.add(novaVenda);
         VendaDAO.salvarNoBanco(novaVenda);
+        abaParcelas.atualizarCombo();
 
         // Monta resumo das parcelas
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");

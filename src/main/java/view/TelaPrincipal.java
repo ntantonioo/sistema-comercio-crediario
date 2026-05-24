@@ -6,6 +6,7 @@ import model.*;
 import repository.*;
 import java.util.ArrayList;
 
+
 public class TelaPrincipal extends JFrame {
 
     // Listas compartilhadas entre todas as abas
@@ -37,8 +38,10 @@ public class TelaPrincipal extends JFrame {
         abas.addTab("Clientes",   new AbaClientes(listaDeClientes));
         abas.addTab("Produtos",   new AbaProdutos(estoqueDeProdutos));
         abas.addTab("Vendedores", new AbaVendedores(listaDeVendedores, historicoDeVendas));
-        abas.addTab("Vendas",     new AbaVendas(listaDeClientes, estoqueDeProdutos, listaDeVendedores, historicoDeVendas));
-        abas.addTab("Parcelas",   new AbaParcelas(historicoDeVendas));
+        AbaParcelas abaParcelas = new AbaParcelas(historicoDeVendas);
+        AbaVendas abaVendas = new AbaVendas(listaDeClientes, estoqueDeProdutos, listaDeVendedores, historicoDeVendas, abaParcelas);
+        abas.addTab("Vendas", abaVendas);
+        abas.addTab("Parcelas", abaParcelas);
 
         add(abas);
         setVisible(true);

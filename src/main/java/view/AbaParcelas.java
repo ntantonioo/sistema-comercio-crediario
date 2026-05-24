@@ -87,6 +87,10 @@ public class AbaParcelas extends JPanel {
         }
     }
 
+    public void atualizarCombo() {
+        carregarCombo();
+    }
+
     private void pagarParcela(JTable tabela) {
         if (vendaAtual == null) {
             JOptionPane.showMessageDialog(this, "Busque uma venda primeiro.");

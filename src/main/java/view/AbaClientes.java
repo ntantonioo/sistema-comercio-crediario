@@ -87,6 +87,13 @@ public class AbaClientes extends JPanel {
             return;
         }
 
+        for (Cliente c : listaDeClientes) {
+            if (c.getCpf().equals(cpf)) {
+                JOptionPane.showMessageDialog(this, "Já existe um cliente cadastrado com esse CPF!");
+                return;
+            }
+        }
+
         Cliente novo = new Cliente(nome, cpf, cidade);
         listaDeClientes.add(novo);
         ClienteDAO.salvarNoBanco(novo);
